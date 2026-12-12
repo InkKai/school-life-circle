@@ -10,7 +10,7 @@
         {
             <span class="tag chip chip-brand">@Model.ActiveCoupons 張優惠</span>
         }
-        else if (s.DataSource == DataSources.Osm)
+        else if (s.DataSource == DataSources.Osm || s.DataSource == DataSources.Collected)
         {
             <span class="tag chip chip-osm">真實店家</span>
         }

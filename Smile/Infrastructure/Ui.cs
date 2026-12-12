@@ -116,6 +116,7 @@ namespace Smile.Infrastructure
         public static string DataSourceLabel(Store s)
         {
             if (s.DataSource == DataSources.Osm) return "OpenStreetMap 店家資料";
+            if (s.DataSource == DataSources.Collected) return "平台整理的店家資料";
             if (s.IsDemo) return "示範店家（虛構）";
             return "已加入平台";
         }

@@ -55,7 +55,7 @@ else if (total > Model.Count)
                         ｜@(s.AccessibilityVerified ? "已查證" : "未查證")
                     </p>
                 </div>
-                @if (s.Status == StoreStatus.Approved && s.DataSource != DataSources.Osm)
+                @if (s.Status == StoreStatus.Approved && s.DataSource != DataSources.Osm && s.DataSource != DataSources.Collected)
                 {
                     using (Html.BeginForm("ToggleFeatured", "Admin", new { id = s.Id }, FormMethod.Post, new { @class = "d-flex align-items-center" }))
                     {

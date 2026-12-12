@@ -3,6 +3,7 @@
     var s = Model.Store;
     var cat = s.Category;
     var isOsm = s.DataSource == DataSources.Osm;
+    var notJoined = isOsm || s.DataSource == DataSources.Collected;
     ViewBag.Title = s.Name;
 }
 @section styles {
@@ -79,7 +80,7 @@
         {
             <a class="btn btn-sm btn-soft" href="tel:@s.Phone.Replace(" ", "")">@Ui.Ic("phone") 打電話</a>
         }
-        <span class="chip @(isOsm ? "chip-osm" : s.IsDemo ? "chip-gray" : "chip-soft") align-self-center">@Ui.DataSourceLabel(s)</span>
+        <span class="chip @(notJoined ? "chip-osm" : s.IsDemo ? "chip-gray" : "chip-soft") align-self-center">@Ui.DataSourceLabel(s)</span>
     </div>
 </div>
 
@@ -98,6 +99,10 @@
             @if (isOsm)
             {
                 <p class="small text-ink-2 mt-2 mb-0">資料來源：<a href="https://www.openstreetmap.org/@(s.OsmId.StartsWith("n") ? "node" : s.OsmId.StartsWith("w") ? "way" : "relation")/@s.OsmId.Substring(1)" target="_blank" rel="noopener">OpenStreetMap</a>（ODbL）。資訊可能不完整或過時，出發前建議先確認。</p>
+            }
+            else if (notJoined)
+            {
+                <p class="small text-ink-2 mt-2 mb-0">資料來源：平台依店家紙本菜單整理，價格與營業時間以現場為準，出發前建議先確認。</p>
             }
         </section>
 
@@ -150,7 +155,7 @@
             @if (!Model.Coupons.Any())
             {
                 <div class="panel">
-                    @if (isOsm)
+                    @if (notJoined)
                     {
                         <p class="mb-2">這間店還沒加入平台，目前沒有優惠。</p>
                         <p class="small text-ink-2 mb-0">你是老闆嗎？@Html.ActionLink("註冊店家帳號", "Register", "Account") 後申請上架，就能發優惠券，平台零抽成。</p>

@@ -308,6 +308,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="App_Data\osm_stores.json" />
+    <Content Include="App_Data\menus.json" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\bootstrap.rtl.min.css.map" />

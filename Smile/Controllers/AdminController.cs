@@ -27,7 +27,7 @@ namespace Smile.Controllers
             else if (status == StoreStatus.Approved)
             {
                 // 「已上架」預設只列已加入平台的店（示範＋店家申請）；OpenStreetMap 名錄有一千多間，要用搜尋找
-                query = query.Where(s => s.DataSource != DataSources.Osm);
+                query = query.Where(s => s.DataSource != DataSources.Osm && s.DataSource != DataSources.Collected);
             }
             ViewBag.Total = query.Count();
             return View(query.OrderByDescending(s => s.IsFeatured).ThenByDescending(s => s.CreatedAt).Take(50).ToList());
@@ -51,7 +51,7 @@ namespace Smile.Controllers
         {
             var store = db.Stores.Find(id);
             if (store == null || store.Status != StoreStatus.Approved) return HttpNotFound();
-            if (store.DataSource == DataSources.Osm)
+            if (store.DataSource == DataSources.Osm || store.DataSource == DataSources.Collected)
             {
                 Flash("還沒加入平台的店家不能設為精選", "warning");
                 return RedirectToAction("Stores", new { status = StoreStatus.Approved });
@@ -158,7 +158,7 @@ namespace Smile.Controllers
                 FriendPairs = db.Friendships.Count() / 2,
                 StampsGiven = db.StampRecords.Where(r => r.Kind == StampKinds.Stamp).Select(r => (int?)r.Change).Sum() ?? 0,
                 FeaturedStores = db.Stores.Count(s => s.IsFeatured),
-                JoinedStores = db.Stores.Count(s => s.Status == StoreStatus.Approved && s.DataSource != DataSources.Osm)
+                JoinedStores = db.Stores.Count(s => s.Status == StoreStatus.Approved && s.DataSource != DataSources.Osm && s.DataSource != DataSources.Collected)
             });
         }
     }

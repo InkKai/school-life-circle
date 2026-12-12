@@ -45,6 +45,8 @@
         public const string Merchant = "Merchant";
         public const string Osm = "OSM";
         public const string Demo = "Demo";
+        /// <summary>平台自己整理的店家（依紙本菜單、實地蒐集），跟 OpenStreetMap 店家一樣是名錄，店家還沒加入平台</summary>
+        public const string Collected = "Collected";
     }
 
     /// <summary>活動主題色：代碼與顯示名稱（漸層顏色在 Ui.ThemeGradient）</summary>

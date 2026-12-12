@@ -199,6 +199,7 @@ namespace Smile.DAL
             coupons[3].IssuedCount = 1;
             db.SaveChanges();
             ImportOpenStreetMap(db, cats, admin.Id, now);
+            ImportMenus(db, cats, admin.Id, now);
 
             db.Redemptions.Add(new Redemption { UserCouponId = uc2.Id, StoreId = stores[3].Id, RedeemedById = merchant.Id, RedeemedAt = now.AddDays(-2) });
             // 示範集點卡：便當屋集 10 點、手搖飲集 8 點；示範同學在手搖飲已有 5 點
@@ -334,6 +335,52 @@ namespace Smile.DAL
             }
             db.SaveChanges();
             db.Configuration.AutoDetectChangesEnabled = true;
+        }
+
+        /// <summary>
+        /// 匯入 App_Data/menus.json：依店家紙本菜單整理的菜單。有 osm 的掛在既有 OpenStreetMap 店家上，
+        /// 其他的新建店家（DataSource = Collected，座標為依同街門牌推估的概略位置）。
+        /// 線上已有資料的資料庫不會再跑這裡，請改用 Smile/Data/匯入菜單.sql。
+        /// </summary>
+        private static void ImportMenus(SmileContext db, List<StoreCategory> cats, int ownerId, DateTime now)
+        {
+            var path = System.Web.Hosting.HostingEnvironment.MapPath("~/App_Data/menus.json");
+            if (path == null || !System.IO.File.Exists(path)) return;
+            var root = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(path, System.Text.Encoding.UTF8));
+            var food = cats.First(c => c.Name == "餐飲").Id;
+            foreach (var s in root["stores"])
+            {
+                Store store;
+                var osm = (string)s["osm"];
+                if (!string.IsNullOrEmpty(osm))
+                {
+                    store = db.Stores.FirstOrDefault(x => x.OsmId == osm);
+                    if (store == null) continue;
+                }
+                else
+                {
+                    store = new Store
+                    {
+                        Name = (string)s["name"],
+                        Description = (string)s["desc"],
+                        Address = (string)s["addr"],
+                        Phone = (string)s["phone"],
+                        OpenHours = (string)s["hours"],
+                        Latitude = (double)s["lat"],
+                        Longitude = (double)s["lng"],
+                        DataSource = DataSources.Collected,
+                        Status = StoreStatus.Approved,
+                        CategoryId = food,
+                        OwnerId = ownerId,
+                        CreatedAt = now
+                    };
+                    db.Stores.Add(store);
+                    db.SaveChanges();
+                }
+                foreach (var p in s["products"])
+                    db.Products.Add(new Product { StoreId = store.Id, Name = (string)p["name"], Price = (int)p["price"], Description = (string)p["desc"], IsAvailable = true });
+            }
+            db.SaveChanges();
         }
     }
 }
