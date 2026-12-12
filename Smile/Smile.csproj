@@ -197,6 +197,8 @@
     <Content Include="Views\Merchant\Stamps.cshtml" />
     <Content Include="Views\Shared\_PosLayout.cshtml" />
     <Compile Include="Models\CheckIn.cs" />
+    <Compile Include="Models\GroupOrder.cs" />
+    <Compile Include="Controllers\GroupOrdersController.cs" />
     <Compile Include="Infrastructure\Gacha.cs" />
     <Compile Include="Controllers\CheckInController.cs" />
     <Content Include="Views\CheckIn\Index.cshtml" />
@@ -300,6 +302,10 @@
     <Content Include="Views\Shared\_CouponCard.cshtml" />
     <Content Include="Views\Shared\_StoreCard.cshtml" />
     <Content Include="Views\Stores\Details.cshtml" />
+    <Content Include="Views\GroupOrders\Create.cshtml" />
+    <Content Include="Views\GroupOrders\Show.cshtml" />
+    <Content Include="Views\GroupOrders\_Board.cshtml" />
+    <Content Include="Views\GroupOrders\Mine.cshtml" />
     <Content Include="Views\Stores\Index.cshtml" />
     <Content Include="Views\Stores\Map.cshtml" />
   </ItemGroup>

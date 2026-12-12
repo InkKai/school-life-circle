@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using Smile.Infrastructure;
 using Smile.Models;
 
@@ -319,5 +320,106 @@ namespace Smile.ViewModels
         public int CardCount { get; set; }
         public int TotalStamps { get; set; }
         public int TotalRewards { get; set; }
+    }
+
+    /// <summary>揪團點餐頁：菜單、我點的、大家點的彙總</summary>
+    public class GroupOrderViewModel
+    {
+        public GroupOrder Order { get; set; }
+        public List<Product> Products { get; set; }
+        public List<GroupOrderItem> Items { get; set; }
+        public string MyKey { get; set; }
+        public string MyName { get; set; }
+        public bool IsCreator { get; set; }
+        public string ShareUrl { get; set; }
+
+        public List<GroupOrderItem> MyItems { get { return Items.Where(i => i.ParticipantKey == MyKey).ToList(); } }
+        public int TotalQuantity { get { return Items.Sum(i => i.Quantity); } }
+        public int TotalAmount { get { return Items.Sum(i => i.Quantity * i.UnitPrice); } }
+        public int PeopleCount { get { return Items.Select(i => i.ParticipantKey + "|" + i.ParticipantName).Distinct().Count(); } }
+
+        /// <summary>依品項彙總（打電話給店家用），同名同價格合併，備註列在後面</summary>
+        public List<GroupOrderLine> Lines
+        {
+            get
+            {
+                return Items.GroupBy(i => new { i.ProductName, i.UnitPrice })
+                    .Select(g =>
+                    {
+                        var qty = g.Sum(i => i.Quantity);
+                        return new GroupOrderLine
+                        {
+                            Name = g.Key.ProductName,
+                            UnitPrice = g.Key.UnitPrice,
+                            Quantity = qty,
+                            // 同樣的備註合併；不是每一份都要時標出幾份，例如 2 份裡只有 1 份「飯少」
+                            Notes = g.Where(i => !string.IsNullOrWhiteSpace(i.Note))
+                                     .GroupBy(i => i.Note.Trim())
+                                     .Select(n => { var c = n.Sum(i => i.Quantity); return n.Key + (c < qty ? " " + c + " 份" : ""); })
+                                     .ToList()
+                        };
+                    })
+                    .OrderByDescending(l => l.Quantity).ThenBy(l => l.Name).ToList();
+            }
+        }
+
+        /// <summary>依人彙總（收錢用）</summary>
+        public List<GroupOrderPerson> People
+        {
+            get
+            {
+                return Items.GroupBy(i => new { i.ParticipantKey, i.ParticipantName })
+                    .Select(g => new GroupOrderPerson
+                    {
+                        Name = g.Key.ParticipantName,
+                        IsMe = g.Key.ParticipantKey == MyKey,
+                        Items = g.OrderBy(i => i.CreatedAt).ToList(),
+                        Amount = g.Sum(i => i.Quantity * i.UnitPrice)
+                    })
+                    .OrderBy(p => p.Items.Min(i => i.CreatedAt)).ToList();
+            }
+        }
+
+        /// <summary>可以直接貼到 LINE 或念給店家的文字</summary>
+        public string SummaryText
+        {
+            get
+            {
+                var sb = new System.Text.StringBuilder();
+                sb.AppendLine(Order.Store.Name + "｜" + Order.Title);
+                foreach (var l in Lines)
+                    sb.AppendLine(l.Name + " ×" + l.Quantity + (l.Notes.Any() ? "（" + string.Join("、", l.Notes) + "）" : ""));
+                sb.AppendLine("共 " + TotalQuantity + " 份，約 $" + TotalAmount);
+                sb.AppendLine("——");
+                foreach (var p in People)
+                    sb.AppendLine(p.Name + "：" + string.Join("、", p.Items.Select(i => i.ProductName + (i.Quantity > 1 ? "×" + i.Quantity : ""))) + "　$" + p.Amount);
+                return sb.ToString().TrimEnd();
+            }
+        }
+    }
+
+    public class GroupOrderLine
+    {
+        public string Name { get; set; }
+        public int UnitPrice { get; set; }
+        public int Quantity { get; set; }
+        public List<string> Notes { get; set; }
+    }
+
+    public class GroupOrderPerson
+    {
+        public string Name { get; set; }
+        public bool IsMe { get; set; }
+        public List<GroupOrderItem> Items { get; set; }
+        public int Amount { get; set; }
+    }
+
+    /// <summary>「我的揪團」列表的一列</summary>
+    public class GroupOrderListItem
+    {
+        public GroupOrder Order { get; set; }
+        public int People { get; set; }
+        public int Quantity { get; set; }
+        public int Amount { get; set; }
     }
 }

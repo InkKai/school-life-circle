@@ -24,6 +24,8 @@ namespace Smile.DAL
         public DbSet<Campaign> Campaigns { get; set; }
         public DbSet<UserBadge> UserBadges { get; set; }
         public DbSet<CheckIn> CheckIns { get; set; }
+        public DbSet<GroupOrder> GroupOrders { get; set; }
+        public DbSet<GroupOrderItem> GroupOrderItems { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
@@ -41,6 +43,10 @@ namespace Smile.DAL
             modelBuilder.Entity<UserCoupon>().HasOptional(u => u.GiftedFrom).WithMany().HasForeignKey(u => u.GiftedFromId);
             modelBuilder.Entity<User>().HasOptional(u => u.ReferredBy).WithMany().HasForeignKey(u => u.ReferredById);
             modelBuilder.Entity<Coupon>().HasOptional(c => c.Campaign).WithMany(c => c.Coupons).HasForeignKey(c => c.CampaignId);
+            modelBuilder.Entity<GroupOrder>().HasRequired(g => g.Store).WithMany().HasForeignKey(g => g.StoreId);
+            modelBuilder.Entity<GroupOrder>().HasRequired(g => g.Creator).WithMany().HasForeignKey(g => g.CreatorId);
+            modelBuilder.Entity<GroupOrderItem>().HasRequired(i => i.GroupOrder).WithMany(g => g.Items).HasForeignKey(i => i.GroupOrderId);
+            modelBuilder.Entity<GroupOrderItem>().HasOptional(i => i.Product).WithMany().HasForeignKey(i => i.ProductId);
             base.OnModelCreating(modelBuilder);
         }
     }

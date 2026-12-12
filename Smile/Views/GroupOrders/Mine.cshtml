@@ -1,0 +1,29 @@
+﻿@model List<GroupOrderListItem>
+
+<h1 class="mb-1">我的揪團</h1>
+<p class="text-ink-2 mb-3">到有菜單的店家頁面按「揪團點餐」就能開團。</p>
+
+@if (!Model.Any())
+{
+    <div class="panel text-center py-4">
+        <p class="mb-3">你還沒開過揪團。</p>
+        <a class="btn btn-brand" href="@Url.Action("Index", "Stores")">@Ui.Ic("store") 去找店家</a>
+    </div>
+}
+else
+{
+    foreach (var g in Model)
+    {
+        var o = g.Order;
+        <a class="panel d-block mb-2 text-reset text-decoration-none go-list-item" href="@Url.Action("Show", new { code = o.Code })">
+            <div class="d-flex justify-content-between gap-2">
+                <div>
+                    <p class="fw-bold mb-0">@o.Title</p>
+                    <p class="small text-ink-2 mb-0">@o.Store.Name・@Clock.ToTaipei(o.CreatedAt).ToString("M/d HH:mm") 開團</p>
+                </div>
+                <span class="chip @(o.IsOpen ? "chip-green" : "chip-gray") align-self-start text-nowrap">@(o.IsOpen ? "點餐中" : "已結單")</span>
+            </div>
+            <p class="small mb-0 mt-1">@g.People 人・@g.Quantity 份・@("$" + g.Amount)</p>
+        </a>
+    }
+}

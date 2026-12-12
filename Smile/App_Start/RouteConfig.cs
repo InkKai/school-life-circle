@@ -16,6 +16,13 @@ namespace Smile
                 defaults: new { controller = "MyCoupons", action = "Shared" }
             );
 
+            // 揪團點餐的分享短網址：/g/{code}
+            routes.MapRoute(
+                name: "GroupOrder",
+                url: "g/{code}",
+                defaults: new { controller = "GroupOrders", action = "Show" }
+            );
+
             routes.MapRoute(
                 name: "Default",
                 url: "{controller}/{action}/{id}",

@@ -33,10 +33,17 @@ namespace Smile.DAL
                 context.SaveChanges();
                 return;
             }
+            // 已經有資料的資料庫（例如 Azure 上線中的）遇到 Model 新增了資料表（例如揪團點餐）：
+            // 用自動移轉只「加上」新的資料表與欄位，不刪任何資料（AutomaticMigrationDataLossAllowed 預設為 false）
+            if (context.Database.Exists() && !context.Database.CompatibleWithModel(false))
+            {
+                new System.Data.Entity.Migrations.DbMigrator(new EmptyDatabaseConfiguration()).Update();
+                return;
+            }
             base.InitializeDatabase(context);
         }
 
-        /// <summary>只在「資料庫存在但是空的」時使用：自動移轉，依目前的 Model 建立所有資料表與索引</summary>
+        /// <summary>自動移轉：空資料庫時建立所有資料表與索引；既有資料庫時只補上新增的資料表（不允許遺失資料）</summary>
         private sealed class EmptyDatabaseConfiguration : System.Data.Entity.Migrations.DbMigrationsConfiguration<SmileContext>
         {
             public EmptyDatabaseConfiguration()

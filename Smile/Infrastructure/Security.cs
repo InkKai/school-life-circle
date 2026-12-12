@@ -84,6 +84,32 @@ namespace Smile.Infrastructure
         }
     }
 
+    /// <summary>
+    /// 顯示用的台灣時間。Azure App Service 的伺服器時區是 UTC，DateTime.Now 會差 8 小時；
+    /// 資料庫照樣存伺服器時間，只在顯示給使用者看時換成台北時間（本機開發時兩者相同）。
+    /// </summary>
+    public static class Clock
+    {
+        private static readonly TimeZoneInfo Taipei = FindTaipei();
+
+        private static TimeZoneInfo FindTaipei()
+        {
+            try { return TimeZoneInfo.FindSystemTimeZoneById("Taipei Standard Time"); }
+            catch (TimeZoneNotFoundException) { return TimeZoneInfo.CreateCustomTimeZone("Taipei", TimeSpan.FromHours(8), "Taipei", "Taipei"); }
+        }
+
+        public static DateTime ToTaipei(DateTime serverTime)
+        {
+            return TimeZoneInfo.ConvertTime(DateTime.SpecifyKind(serverTime, DateTimeKind.Unspecified), TimeZoneInfo.Local, Taipei);
+        }
+
+        /// <summary>給瀏覽器倒數用的 UTC ISO 時間</summary>
+        public static string ToIsoUtc(DateTime serverTime)
+        {
+            return TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(serverTime, DateTimeKind.Unspecified), TimeZoneInfo.Local).ToString("yyyy-MM-ddTHH:mm:ssZ");
+        }
+    }
+
     public static class Geo
     {
         /// <summary>兩點距離（公尺），Haversine 公式</summary>

@@ -72,6 +72,10 @@
     {
         <a class="btn btn-brand btn-lg w-100 mt-3" href="#couponTitle">@Ui.Ic("ticket") 領取優惠券（@Model.Coupons.Count）</a>
     }
+    @if (Model.Products.Any() && s.Status == StoreStatus.Approved)
+    {
+        <a class="btn btn-outline-brand btn-lg w-100 mt-2" href="@Url.Action("Create", "GroupOrders", new { storeId = s.Id })">@Ui.Ic("users") 揪團點餐<span class="small fw-normal">・傳連結到群組，大家自己點</span></a>
+    }
     <div class="d-flex flex-wrap gap-2 mt-3">
         <a class="btn btn-sm btn-soft" href="@Ui.GoogleMapsUrl(s)" target="_blank" rel="noopener">@Ui.Ic("camera") 照片與評論<span class="visually-hidden">（Google 地圖，另開視窗）</span></a>
         <a class="btn btn-sm btn-soft" href="@Ui.StreetViewUrl(s)" target="_blank" rel="noopener">@Ui.Ic("road") 街景<span class="visually-hidden">（Google 街景，另開視窗）</span></a>
@@ -127,7 +131,13 @@
         @if (Model.Products.Any())
         {
             <section class="panel mb-3" aria-labelledby="menuTitle">
-                <h2 id="menuTitle" class="h5 fw-bold">商品與服務</h2>
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <h2 id="menuTitle" class="h5 fw-bold mb-0">商品與服務</h2>
+                    @if (s.Status == StoreStatus.Approved)
+                    {
+                        <a class="btn btn-sm btn-soft text-nowrap" href="@Url.Action("Create", "GroupOrders", new { storeId = s.Id })">@Ui.Ic("users") 揪團點這家</a>
+                    }
+                </div>
                 @foreach (var p in Model.Products)
                 {
                     <div class="info-row justify-content-between">

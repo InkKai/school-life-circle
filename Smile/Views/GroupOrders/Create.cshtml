@@ -1,0 +1,55 @@
+﻿@model Smile.Models.GroupOrder
+@{
+    var store = (Store)ViewBag.Store;
+    var choices = (int[])ViewBag.Choices;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="mb-1">揪團點餐</h1>
+        <p class="text-ink-2 mb-3">開一團、把連結丟到群組，大家點進來自己選，不用註冊，也不用你一個一個問。</p>
+
+        <div class="panel mb-3 d-flex gap-3 align-items-center">
+            <span class="cat-ico d-inline-flex align-items-center justify-content-center rounded-4 p-1" style="width:48px;height:48px;background:@Ui.Tint(store.Category)">@Ui.Art(store)</span>
+            <div>
+                <p class="fw-bold mb-0">@store.Name</p>
+                <p class="small text-ink-2 mb-0">@store.Address</p>
+            </div>
+        </div>
+
+        <div class="panel">
+            @using (Html.BeginForm("Create", "GroupOrders", new { storeId = store.Id }, FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                if (!ViewData.ModelState.IsValid)
+                {
+                    @Html.ValidationSummary(false, "", new { @class = "alert alert-danger", role = "alert" })
+                }
+                <div class="mb-3">
+                    <label for="title" class="form-label fw-semibold">揪團名稱</label>
+                    <input id="title" name="title" class="form-control form-control-lg" maxlength="40" required value="@Model.Title" />
+                    <div class="form-text">群組裡的人會看到這個名稱，例如「資管二A 午餐」。</div>
+                </div>
+                <fieldset class="mb-3">
+                    <legend class="form-label fw-semibold fs-6">多久後結單</legend>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var m in choices)
+                        {
+                            var rid = "min" + m;
+                            var text = m < 60 ? m + " 分鐘" : (m / 60.0).ToString("0.#") + " 小時";
+                            <input type="radio" class="btn-check" name="minutes" id="@rid" value="@m" checked="@(m == 30)" />
+                            <label class="btn btn-outline-brand" for="@rid">@text</label>
+                        }
+                    </div>
+                    <div class="form-text">時間到會自動停止點餐；你也可以提早按「結單」。</div>
+                </fieldset>
+                <div class="mb-3">
+                    <label for="note" class="form-label fw-semibold">取餐地點與備註（選填）</label>
+                    <input id="note" name="note" class="form-control form-control-lg" maxlength="100" value="@Model.Note" placeholder="例如：12:20 在資訊大樓一樓拿，錢給我就好" />
+                </div>
+                <button type="submit" class="btn btn-brand btn-lg w-100">@Ui.Ic("users") 開團，產生分享連結</button>
+                <p class="small text-ink-2 mt-2 mb-0">平台不經手金流：頁面只幫你算每個人多少錢，錢由大家自己給你或店家。</p>
+            }
+        </div>
+    </div>
+</div>

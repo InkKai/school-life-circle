@@ -1,0 +1,76 @@
+﻿@model GroupOrderViewModel
+@{
+    var o = Model.Order;
+    var lines = Model.Lines;
+    var people = Model.People;
+}
+<div class="panel mb-3">
+    <div class="d-flex justify-content-between align-items-baseline">
+        <h2 id="boardTitle" class="h5 fw-bold mb-0">大家點了什麼</h2>
+        @if (o.IsOpen)
+        {
+            <small class="text-ink-2">每 20 秒自動更新</small>
+        }
+    </div>
+
+    @if (!Model.Items.Any())
+    {
+        <p class="text-ink-2 mt-3 mb-0">還沒有人點。把連結傳到群組，大家點完會出現在這裡。</p>
+    }
+    else
+    {
+        <div class="go-stats my-3">
+            <div><strong>@Model.PeopleCount</strong><span>人</span></div>
+            <div><strong>@Model.TotalQuantity</strong><span>份</span></div>
+            <div><strong>@("$" + Model.TotalAmount)</strong><span>合計</span></div>
+        </div>
+
+        <h3 class="h6 fw-bold">給店家：依品項</h3>
+        <ul class="list-unstyled mb-3">
+            @foreach (var l in lines)
+            {
+                <li class="info-row justify-content-between">
+                    <span>@l.Name @if (l.Notes.Any()) {<small class="d-block text-ink-2">@string.Join("、", l.Notes)</small>}</span>
+                    <strong class="text-nowrap">@("×" + l.Quantity)</strong>
+                </li>
+            }
+        </ul>
+
+        <textarea id="summaryText" class="visually-hidden" readonly aria-hidden="true" tabindex="-1">@Model.SummaryText</textarea>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <button type="button" class="btn btn-sm btn-soft" data-copy-target="summaryText">@Ui.Ic("receipt") 複製彙總</button>
+            @if (Model.IsCreator && o.Store.Phone != null)
+            {
+                <a class="btn btn-sm btn-soft" href="tel:@o.Store.Phone.Replace(" ", "")">@Ui.Ic("phone") 打給店家</a>
+            }
+        </div>
+
+        <h3 class="h6 fw-bold">收錢：依人</h3>
+        foreach (var p in people)
+        {
+            <div class="@(p.IsMe ? "go-person me" : "go-person")">
+                <div class="d-flex justify-content-between">
+                    <span class="fw-semibold">@p.Name @if (p.IsMe) {<span class="chip chip-soft">你</span>}</span>
+                    <strong>@("$" + p.Amount)</strong>
+                </div>
+                <ul class="list-unstyled small text-ink-2 mb-0">
+                    @foreach (var i in p.Items)
+                    {
+                        <li class="d-flex justify-content-between align-items-center gap-2">
+                            <span>@(i.ProductName + " ×" + i.Quantity + (i.Note != null ? "（" + i.Note + "）" : ""))</span>
+                            @if (Model.IsCreator)
+                            {
+                                using (Html.BeginForm("RemoveItem", "GroupOrders", new { code = o.Code, id = i.Id }, FormMethod.Post, new { @class = "m-0" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-link btn-sm p-0 text-danger" data-confirm="要刪除 @p.Name 點的「@i.ProductName」嗎？">刪除<span class="visually-hidden"> @p.Name 的 @i.ProductName</span></button>
+                                }
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+        <p class="small text-ink-2 mt-2 mb-0">金額依菜單價格計算，實際以店家為準。平台不經手金流。</p>
+    }
+</div>

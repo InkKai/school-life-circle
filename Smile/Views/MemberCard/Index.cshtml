@@ -40,6 +40,7 @@
     <a href="@Url.Action("Index", "Favorites")">@Ui.Ic("heart")收藏</a>
     <a href="#stampTitle">@Ui.Ic("star")集點卡</a>
     <a href="@Url.Action("Index", "Friends")">@Ui.Ic("users")好友</a>
+    <a href="@Url.Action("Mine", "GroupOrders")">@Ui.Ic("receipt")我的揪團</a>
     <a href="@Url.Action("Settings", "Account")">@Ui.Ic("gear")帳號設定</a>
     @if (User.IsInRole(AppRoles.Merchant))
     {

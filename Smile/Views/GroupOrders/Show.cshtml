@@ -1,0 +1,238 @@
+﻿@model GroupOrderViewModel
+@{
+    var o = Model.Order;
+    var s = o.Store;
+    var open = o.IsOpen;
+    var deadline = Clock.ToTaipei(o.Deadline);
+    var shareText = "【揪團】" + s.Name + "｜" + o.Title + "，" + deadline.ToString("HH:mm") + " 結單，點連結選你要吃的（不用註冊）：";
+    var mine = Model.MyItems;
+}
+
+<div class="go-head panel mb-3">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+        <div>
+            <p class="small text-ink-2 mb-1">@Ui.Ic("users") 揪團點餐・團主 @o.Creator.DisplayName</p>
+            <h1 class="h3 mb-1">@o.Title</h1>
+            <p class="mb-0"><a href="@Url.Action("Details", "Stores", new { id = s.Id })" class="fw-semibold">@s.Name</a></p>
+        </div>
+        <span class="chip @(open ? "chip-green" : "chip-gray") text-nowrap">@(open ? "點餐中" : "已結單")</span>
+    </div>
+    <p class="go-deadline mt-2 mb-0">
+        @Ui.Ic("clock")
+        @if (open)
+        {
+            <span><strong>@deadline.ToString("HH:mm")</strong> 結單・<span data-countdown="@Clock.ToIsoUtc(o.Deadline)">還有一段時間</span></span>
+        }
+        else
+        {
+            var stopText = o.IsClosed ? "團主已結單，停止點餐" : "已在 " + deadline.ToString("HH:mm") + " 停止點餐";
+            <span>@stopText</span>
+        }
+    </p>
+    @if (!string.IsNullOrEmpty(o.Note))
+    {
+        <p class="go-note mt-2 mb-0">@Ui.Ic("pin") @o.Note</p>
+    }
+
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        <button type="button" class="btn btn-brand" data-share-url="@Model.ShareUrl" data-share-title="@o.Title" data-share-text="@shareText">@Ui.Ic("share") <span class="share-label">傳到群組</span></button>
+        <a class="btn btn-line" href="https://line.me/R/share?text=@Url.Encode(shareText + " " + Model.ShareUrl)" target="_blank" rel="noopener">LINE 分享<span class="visually-hidden">（另開視窗）</span></a>
+        @if (Model.IsCreator)
+        {
+            if (open)
+            {
+                using (Html.BeginForm("Close", "GroupOrders", new { code = o.Code }, FormMethod.Post, new { @class = "m-0" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-brand" data-confirm="確定要結單嗎？結單後大家就不能再點了。">結單</button>
+                }
+            }
+            else
+            {
+                using (Html.BeginForm("Reopen", "GroupOrders", new { code = o.Code }, FormMethod.Post, new { @class = "m-0" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-brand">重新開放 30 分鐘</button>
+                }
+            }
+        }
+    </div>
+    @if (Model.IsCreator && open && !Model.Items.Any())
+    {
+        <p class="small text-ink-2 mt-2 mb-0">第一步：按「傳到群組」選 LINE 或 Messenger 群組；大家點完，下面的「大家點了什麼」會自動更新。</p>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        @if (open)
+        {
+            <section class="panel mb-3" aria-labelledby="orderTitle">
+                <h2 id="orderTitle" class="h5 fw-bold">你要吃什麼？</h2>
+                @using (Html.BeginForm("Add", "GroupOrders", new { code = o.Code }, FormMethod.Post, new { id = "orderForm" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label for="participantName" class="form-label fw-semibold">你的名字</label>
+                        <input id="participantName" name="participantName" class="form-control form-control-lg" maxlength="20" required autocomplete="nickname"
+                               value="@(Model.MyName ?? (Request.IsAuthenticated && Model.IsCreator ? o.Creator.DisplayName : ""))" placeholder="群組裡大家認得的名字，例如：小明" />
+                    </div>
+                    if (Model.Products.Count > 12)
+                    {
+                        <label for="menuFilter" class="visually-hidden">搜尋菜單</label>
+                        <input id="menuFilter" type="search" class="form-control mb-2" placeholder="搜尋菜單，例如：雞腿" />
+                    }
+                    <ul class="go-menu list-unstyled mb-3" id="menuList">
+                        @foreach (var p in Model.Products)
+                        {
+                            <li class="go-item" data-name="@p.Name @p.Description">
+                                <div class="go-item-text">
+                                    <span class="fw-semibold">@p.Name</span>
+                                    @if (!string.IsNullOrEmpty(p.Description))
+                                    {
+                                        <small class="d-block text-ink-2">@p.Description</small>
+                                    }
+                                    <span class="go-price">@("$" + p.Price)</span>
+                                </div>
+                                <div class="go-stepper" role="group" aria-label="@p.Name 數量">
+                                    <button type="button" class="go-minus" aria-label="@p.Name 減一份">−</button>
+                                    <input type="number" name="qty_@p.Id" value="0" min="0" max="20" inputmode="numeric" data-price="@p.Price" aria-label="@p.Name 份數" />
+                                    <button type="button" class="go-plus" aria-label="@p.Name 加一份">＋</button>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                    <p class="small text-ink-2" id="menuEmpty" hidden>找不到這個品項。</p>
+                    <div class="mb-2">
+                        <label for="note" class="form-label fw-semibold">備註（選填）</label>
+                        <input id="note" name="note" class="form-control" maxlength="50" placeholder="例如：不要香菜、飯少、微辣" />
+                    </div>
+                    <div class="go-submit-bar">
+                        <span id="pickSummary" aria-live="polite">還沒選</span>
+                        <button type="submit" class="btn btn-brand btn-lg" id="orderSubmit" disabled>送出</button>
+                    </div>
+                }
+            </section>
+        }
+        else
+        {
+            <div class="alert alert-secondary rounded-4">這團已經結單了。@(Model.IsCreator ? "還有人要加的話，可以按上面的「重新開放 30 分鐘」。" : "還想加點的話，請直接跟團主說。")</div>
+        }
+
+        @if (mine.Any())
+        {
+            <section class="panel mb-3" id="mine" aria-labelledby="mineTitle">
+                <h2 id="mineTitle" class="h5 fw-bold">你點的（@mine.First().ParticipantName）</h2>
+                @foreach (var i in mine)
+                {
+                    <div class="info-row justify-content-between align-items-center">
+                        <span>@(i.ProductName + " ×" + i.Quantity) @if (i.Note != null) {<small class="d-block text-ink-2">@i.Note</small>}</span>
+                        <span class="d-flex align-items-center gap-2">
+                            <strong>@("$" + (i.UnitPrice * i.Quantity))</strong>
+                            @if (open)
+                            {
+                                using (Html.BeginForm("RemoveItem", "GroupOrders", new { code = o.Code, id = i.Id }, FormMethod.Post, new { @class = "m-0" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-soft">刪除<span class="visually-hidden"> @i.ProductName</span></button>
+                                }
+                            }
+                        </span>
+                    </div>
+                }
+                <p class="fw-bold text-end mt-2 mb-0">你要付 @("$" + mine.Sum(i => i.UnitPrice * i.Quantity))</p>
+            </section>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <section id="board" aria-labelledby="boardTitle" aria-live="polite" data-board-url="@Url.Action("Board", new { code = o.Code })" data-open="@(open ? "1" : "0")">
+            @Html.Partial("_Board", Model)
+        </section>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        (function () {
+            // 倒數
+            var cd = document.querySelector('[data-countdown]');
+            if (cd) {
+                var end = new Date(cd.getAttribute('data-countdown')).getTime();
+                var tick = function () {
+                    var left = Math.round((end - Date.now()) / 60000);
+                    cd.textContent = left > 0 ? '還有 ' + left + ' 分鐘' : '時間到了，重新整理看看';
+                };
+                tick(); setInterval(tick, 30000);
+            }
+
+            // 數量加減與小計
+            var form = document.getElementById('orderForm');
+            if (form) {
+                var inputs = form.querySelectorAll('.go-stepper input');
+                var summary = document.getElementById('pickSummary');
+                var submit = document.getElementById('orderSubmit');
+                var update = function () {
+                    var n = 0, total = 0;
+                    inputs.forEach(function (i) {
+                        var q = Math.max(0, Math.min(20, parseInt(i.value, 10) || 0));
+                        if (String(q) !== i.value) i.value = q;
+                        i.closest('.go-item').classList.toggle('picked', q > 0);
+                        n += q; total += q * parseInt(i.getAttribute('data-price'), 10);
+                    });
+                    summary.textContent = n ? '已選 ' + n + ' 份・$' + total : '還沒選';
+                    submit.disabled = n === 0;
+                };
+                form.addEventListener('click', function (e) {
+                    var b = e.target.closest('.go-plus, .go-minus');
+                    if (!b) return;
+                    var i = b.parentNode.querySelector('input');
+                    i.value = (parseInt(i.value, 10) || 0) + (b.classList.contains('go-plus') ? 1 : -1);
+                    update();
+                });
+                form.addEventListener('input', update);
+                update();
+
+                var filter = document.getElementById('menuFilter');
+                if (filter) filter.addEventListener('input', function () {
+                    var q = filter.value.trim().toLowerCase(), shown = 0;
+                    form.querySelectorAll('.go-item').forEach(function (li) {
+                        var hit = !q || li.getAttribute('data-name').toLowerCase().indexOf(q) >= 0 || li.classList.contains('picked');
+                        li.hidden = !hit; if (hit) shown++;
+                    });
+                    document.getElementById('menuEmpty').hidden = shown > 0;
+                });
+            }
+
+            // 結單前再確認一次
+            document.addEventListener('submit', function (e) {
+                var b = e.target.querySelector('[data-confirm]');
+                if (b && !confirm(b.getAttribute('data-confirm'))) e.preventDefault();
+            });
+
+            // 複製彙總
+            document.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-copy-target]');
+                if (!b) return;
+                var t = document.getElementById(b.getAttribute('data-copy-target')).value;
+                var old = b.textContent;
+                (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+                    b.textContent = '已複製，可以貼到群組';
+                    setTimeout(function () { b.textContent = old; }, 2000);
+                }).catch(function () { prompt('複製下面的文字：', t); });
+            });
+
+            // 點餐中每 20 秒更新「大家點了什麼」（分頁在背景時不更新）
+            var board = document.getElementById('board');
+            if (board.getAttribute('data-open') === '1') {
+                setInterval(function () {
+                    if (document.hidden) return;
+                    fetch(board.getAttribute('data-board-url'), { credentials: 'same-origin', cache: 'no-store' })
+                        .then(function (r) { return r.ok ? r.text() : null; })
+                        .then(function (h) { if (h) board.innerHTML = h; })
+                        .catch(function () { });
+                }, 20000);
+            }
+        })();
+    </script>
+}
