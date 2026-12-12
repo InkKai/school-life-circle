@@ -15,7 +15,7 @@ SET @sid = (SELECT TOP 1 Id FROM [Store] WHERE Name = N'茶罐子' AND DataSourc
 IF @sid IS NULL
 BEGIN
     INSERT INTO [Store] (Name, Description, Address, Phone, OpenHours, Latitude, Longitude, StepFreeEntrance, HasRamp, AccessibleToilet, AccessibilityVerified, AccessibilityKnown, DataSource, StampGoal, IsFeatured, IsDemo, Status, CategoryId, OwnerId, CreatedAt)
-    VALUES (N'茶罐子', N'菜單製表日 2024.12.27；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區新北里育才街8之2號', N'04-22231883', NULL, 24.14905, 120.6866, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
+    VALUES (N'茶罐子', N'菜單製表日 2024.12.27；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區新北里育才街8之2號', N'04-22231883', NULL, 24.149706, 120.684874, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
     SET @sid = SCOPE_IDENTITY();
 END
 INSERT INTO [Product] (StoreId, Name, Price, Description, IsAvailable)
@@ -39,7 +39,7 @@ SET @sid = (SELECT TOP 1 Id FROM [Store] WHERE Name = N'老爸的牛肉麵' AND 
 IF @sid IS NULL
 BEGIN
     INSERT INTO [Store] (Name, Description, Address, Phone, OpenHours, Latitude, Longitude, StepFreeEntrance, HasRamp, AccessibleToilet, AccessibilityVerified, AccessibilityKnown, DataSource, StampGoal, IsFeatured, IsDemo, Status, CategoryId, OwnerId, CreatedAt)
-    VALUES (N'老爸的牛肉麵', N'無外送，可先來電預訂；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區錦平里三民路三段119-1號', N'0931-036824', N'週一～五 11:30–18:30；週六日及國定假日休息', 24.1503, 120.6844, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
+    VALUES (N'老爸的牛肉麵', N'無外送，可先來電預訂；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區錦平里三民路三段119-1號', N'0931-036824', N'週一～五 11:30–18:30；週六日及國定假日休息', 24.148072, 120.683085, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
     SET @sid = SCOPE_IDENTITY();
 END
 INSERT INTO [Product] (StoreId, Name, Price, Description, IsAvailable)
@@ -83,7 +83,7 @@ SET @sid = (SELECT TOP 1 Id FROM [Store] WHERE Name = N'山西刀削麵（育才
 IF @sid IS NULL
 BEGIN
     INSERT INTO [Store] (Name, Description, Address, Phone, OpenHours, Latitude, Longitude, StepFreeEntrance, HasRamp, AccessibleToilet, AccessibilityVerified, AccessibilityKnown, DataSource, StampGoal, IsFeatured, IsDemo, Status, CategoryId, OwnerId, CreatedAt)
-    VALUES (N'山西刀削麵（育才南街）', N'菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區育才南街18號', N'04-22275528', N'11:00–14:30、16:30–20:30', 24.1479, 120.6856, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
+    VALUES (N'山西刀削麵（育才南街）', N'菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區育才南街18號', N'04-22275528', N'11:00–14:30、16:30–20:30', 24.148236, 120.686072, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
     SET @sid = SCOPE_IDENTITY();
 END
 INSERT INTO [Product] (StoreId, Name, Price, Description, IsAvailable)
@@ -134,7 +134,7 @@ SET @sid = (SELECT TOP 1 Id FROM [Store] WHERE Name = N'就醬拌' AND DataSourc
 IF @sid IS NULL
 BEGIN
     INSERT INTO [Store] (Name, Description, Address, Phone, OpenHours, Latitude, Longitude, StepFreeEntrance, HasRamp, AccessibleToilet, AccessibilityVerified, AccessibilityKnown, DataSource, StampGoal, IsFeatured, IsDemo, Status, CategoryId, OwnerId, CreatedAt)
-    VALUES (N'就醬拌', N'精緻醬拌麵專賣；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區新北里尊賢街38號', NULL, NULL, 24.1486, 120.6862, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
+    VALUES (N'就醬拌', N'精緻醬拌麵專賣；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區新北里尊賢街38號', NULL, NULL, 24.148741, 120.686064, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
     SET @sid = SCOPE_IDENTITY();
 END
 INSERT INTO [Product] (StoreId, Name, Price, Description, IsAvailable)
@@ -160,6 +160,9 @@ SELECT @sid, v.Name, v.Price, v.Description, 1 FROM (VALUES
     (N'咖哩泡菜肉醬拌麵', 80, N'醬拌麵'),
     (N'咖哩泡菜牛肉醬拌麵', 80, N'醬拌麵'),
     (N'麻婆肉醬拌麵', 80, N'醬拌麵'),
+    (N'豚骨拉麵', 130, N'湯麵；照片反光，品名依英文 Ramen 判讀'),
+    (N'獨家秘製排骨湯麵', 130, N'湯麵'),
+    (N'蒙哥利亞燉牛肉湯麵', 130, N'湯麵；辣'),
     (N'獨家秘製排骨(單點)', 60, N'單點'),
     (N'麵加點叉燒肉', 40, N'單點'),
     (N'每日好湯', 15, N'單點'),
@@ -176,7 +179,7 @@ SET @sid = (SELECT TOP 1 Id FROM [Store] WHERE Name = N'傻瓜麵' AND DataSourc
 IF @sid IS NULL
 BEGIN
     INSERT INTO [Store] (Name, Description, Address, Phone, OpenHours, Latitude, Longitude, StepFreeEntrance, HasRamp, AccessibleToilet, AccessibilityVerified, AccessibilityKnown, DataSource, StampGoal, IsFeatured, IsDemo, Status, CategoryId, OwnerId, CreatedAt)
-    VALUES (N'傻瓜麵', N'菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區錦平里太平路119號', NULL, NULL, 24.14845, 120.68275, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
+    VALUES (N'傻瓜麵', N'菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區錦平里太平路119號', NULL, NULL, 24.148389, 120.682648, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
     SET @sid = SCOPE_IDENTITY();
 END
 INSERT INTO [Product] (StoreId, Name, Price, Description, IsAvailable)
@@ -219,7 +222,7 @@ SET @sid = (SELECT TOP 1 Id FROM [Store] WHERE Name = N'周大福鐵路便當（
 IF @sid IS NULL
 BEGIN
     INSERT INTO [Store] (Name, Description, Address, Phone, OpenHours, Latitude, Longitude, StepFreeEntrance, HasRamp, AccessibleToilet, AccessibilityVerified, AccessibilityKnown, DataSource, StampGoal, IsFeatured, IsDemo, Status, CategoryId, OwnerId, CreatedAt)
-    VALUES (N'周大福鐵路便當（學士店）', N'8 個便當以上可外送；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區學士路268號', N'04-22336666', NULL, 24.1613, 120.6815, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
+    VALUES (N'周大福鐵路便當（學士店）', N'8 個便當以上可外送；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區學士路268號', N'04-22336666', NULL, 24.16153, 120.681105, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
     SET @sid = SCOPE_IDENTITY();
 END
 INSERT INTO [Product] (StoreId, Name, Price, Description, IsAvailable)
@@ -246,7 +249,7 @@ SET @sid = (SELECT TOP 1 Id FROM [Store] WHERE Name = N'八廚職人弁当' AND 
 IF @sid IS NULL
 BEGIN
     INSERT INTO [Store] (Name, Description, Address, Phone, OpenHours, Latitude, Longitude, StepFreeEntrance, HasRamp, AccessibleToilet, AccessibilityVerified, AccessibilityKnown, DataSource, StampGoal, IsFeatured, IsDemo, Status, CategoryId, OwnerId, CreatedAt)
-    VALUES (N'八廚職人弁当', N'滿 600 元免費外送（限 1 公里）；有 foodpanda、Uber Eats；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區太平路72號', N'04-2229-2100', N'10:30–20:00', 24.1478, 120.6836, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
+    VALUES (N'八廚職人弁当', N'滿 600 元免費外送（限 1 公里）；有 foodpanda、Uber Eats；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區太平路72號', N'04-2229-2100', N'10:30–20:00', 24.148792, 120.682482, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
     SET @sid = SCOPE_IDENTITY();
 END
 INSERT INTO [Product] (StoreId, Name, Price, Description, IsAvailable)
@@ -263,18 +266,20 @@ SELECT @sid, v.Name, v.Price, v.Description, 1 FROM (VALUES
     (N'大骨竹筍湯', 30, N'湯'),
     (N'大骨貢丸湯', 30, N'湯'),
     (N'現烤香腸', 15, N'小品'),
+    (N'雙色小菜', 35, N'小品'),
     (N'現煎荷包蛋', 15, N'小品'),
     (N'A 現烤香腸＋精選湯品', 35, N'套餐；加購價'),
-    (N'B 現烤香腸＋手作好茶', 50, N'套餐；加購價')
+    (N'B 現烤香腸＋手作好茶', 50, N'套餐；加購價'),
+    (N'手作好茶', 45, N'茶；每瓶，三種口味')
 ) AS v(Name, Price, Description)
 WHERE NOT EXISTS (SELECT 1 FROM [Product] p WHERE p.StoreId = @sid AND p.Name = v.Name);
 
--- 阿六飯桶
-SET @sid = (SELECT TOP 1 Id FROM [Store] WHERE Name = N'阿六飯桶' AND DataSource = N'Collected');
+-- 阿六飯筒
+SET @sid = (SELECT TOP 1 Id FROM [Store] WHERE Name = N'阿六飯筒' AND DataSource = N'Collected');
 IF @sid IS NULL
 BEGIN
     INSERT INTO [Store] (Name, Description, Address, Phone, OpenHours, Latitude, Longitude, StepFreeEntrance, HasRamp, AccessibleToilet, AccessibilityVerified, AccessibilityKnown, DataSource, StampGoal, IsFeatured, IsDemo, Status, CategoryId, OwnerId, CreatedAt)
-    VALUES (N'阿六飯桶', N'菜單寫「阿六飯筒」；麵類加麵加 15 元；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區太平路109號', N'04-22251735', NULL, 24.14838, 120.68295, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
+    VALUES (N'阿六飯筒', N'麵類加麵加 15 元；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區太平路109號', N'04-22251735', NULL, 24.148372, 120.682877, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
     SET @sid = SCOPE_IDENTITY();
 END
 INSERT INTO [Product] (StoreId, Name, Price, Description, IsAvailable)
@@ -326,7 +331,7 @@ SET @sid = (SELECT TOP 1 Id FROM [Store] WHERE Name = N'食也現炒小吃' AND 
 IF @sid IS NULL
 BEGIN
     INSERT INTO [Store] (Name, Description, Address, Phone, OpenHours, Latitude, Longitude, StepFreeEntrance, HasRamp, AccessibleToilet, AccessibilityVerified, AccessibilityKnown, DataSource, StampGoal, IsFeatured, IsDemo, Status, CategoryId, OwnerId, CreatedAt)
-    VALUES (N'食也現炒小吃', N'加飯、加麵加 10 元；菜單日期 2026.08.04；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區育才街6巷19號', N'04-22233058', N'週日店休', 24.1487, 120.6869, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
+    VALUES (N'食也現炒小吃', N'加飯、加麵加 10 元；菜單日期 2026.08.04；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區育才街6巷19號', N'04-22233058', N'週日店休', 24.150457, 120.685121, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
     SET @sid = SCOPE_IDENTITY();
 END
 INSERT INTO [Product] (StoreId, Name, Price, Description, IsAvailable)
@@ -370,7 +375,7 @@ SET @sid = (SELECT TOP 1 Id FROM [Store] WHERE Name = N'五哥牛肉麵' AND Dat
 IF @sid IS NULL
 BEGIN
     INSERT INTO [Store] (Name, Description, Address, Phone, OpenHours, Latitude, Longitude, StepFreeEntrance, HasRamp, AccessibleToilet, AccessibilityVerified, AccessibilityKnown, DataSource, StampGoal, IsFeatured, IsDemo, Status, CategoryId, OwnerId, CreatedAt)
-    VALUES (N'五哥牛肉麵', N'麵類可選白細麵/白寬麵/寬冬粉，加麵 20 元；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區新北里一中街96號（愛廣場）', NULL, NULL, 24.14941, 120.68528, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
+    VALUES (N'五哥牛肉麵', N'麵類可選白細麵/白寬麵/寬冬粉，加麵 20 元；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區新北里一中街96號（愛廣場）', NULL, NULL, 24.149338, 120.685251, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
     SET @sid = SCOPE_IDENTITY();
 END
 INSERT INTO [Product] (StoreId, Name, Price, Description, IsAvailable)
@@ -396,6 +401,7 @@ INSERT INTO [Product] (StoreId, Name, Price, Description, IsAvailable)
 SELECT @sid, v.Name, v.Price, v.Description, 1 FROM (VALUES
     (N'高麗菜鮮肉煎餃（8粒）', 85, N'流心脆皮煎餃'),
     (N'韓式泡菜煎餃（8粒）', 90, N'流心脆皮煎餃；辣'),
+    (N'蜂蜜芥末煎餃（8粒）', 95, N'流心脆皮煎餃'),
     (N'章魚燒風味煎餃（8粒）', 100, N'流心脆皮煎餃'),
     (N'高麗菜鮮肉水餃（10粒）', 75, N'水餃・湯餃'),
     (N'酸辣湯餃（8粒）', 100, N'水餃・湯餃'),
@@ -494,7 +500,7 @@ SET @sid = (SELECT TOP 1 Id FROM [Store] WHERE Name = N'Mr.Body 台中中友店'
 IF @sid IS NULL
 BEGIN
     INSERT INTO [Store] (Name, Description, Address, Phone, OpenHours, Latitude, Longitude, StepFreeEntrance, HasRamp, AccessibleToilet, AccessibilityVerified, AccessibilityKnown, DataSource, StampGoal, IsFeatured, IsDemo, Status, CategoryId, OwnerId, CreatedAt)
-    VALUES (N'Mr.Body 台中中友店', N'LINE ID @539ibolf；滿 400 元可外送；訂購 10 份以上每份折 10 元；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區錦平街27號', N'0958-105168', N'11:00–14:00、16:30–19:30（週日公休）', 24.1528, 120.6858, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
+    VALUES (N'Mr.Body 台中中友店', N'LINE ID @539ibolf；滿 400 元可外送；訂購 10 份以上每份折 10 元；菜單依店家紙本菜單整理，價格以現場為準', N'404臺中市北區錦平街27號', N'0958-105168', N'11:00–14:00、16:30–19:30（週日公休）', 24.152114, 120.682702, 0, 0, 0, 0, 0, N'Collected', 0, 0, 0, N'Approved', @cat, @owner, SYSDATETIME());
     SET @sid = SCOPE_IDENTITY();
 END
 INSERT INTO [Product] (StoreId, Name, Price, Description, IsAvailable)
@@ -503,8 +509,12 @@ SELECT @sid, v.Name, v.Price, v.Description, 1 FROM (VALUES
     (N'舉重舒肥嫩雞胸（單點）', 50, N'健身舒肥水煮餐盒；475kcal'),
     (N'拔河拉絲Cheese雞（餐盒）', 130, N'健身舒肥水煮餐盒；含藜麥飯、六樣配菜、主餐、醬料五選一；537kcal'),
     (N'拔河拉絲Cheese雞（單點）', 70, N'健身舒肥水煮餐盒；537kcal'),
+    (N'馬拉松羅勒烤雞排（餐盒）', 130, N'健身舒肥水煮餐盒；含藜麥飯、六樣配菜、主餐、醬料五選一；541kcal'),
+    (N'馬拉松羅勒烤雞排（單點）', 70, N'健身舒肥水煮餐盒；541kcal'),
     (N'健力舒肥板腱牛（餐盒）', 155, N'健身舒肥水煮餐盒；含藜麥飯、六樣配菜、主餐、醬料五選一；496kcal'),
     (N'健力舒肥板腱牛（單點）', 95, N'健身舒肥水煮餐盒；496kcal'),
+    (N'孜然滑翔翼板牛（餐盒）', 175, N'健身舒肥水煮餐盒；含藜麥飯、六樣配菜、主餐、醬料五選一；550kcal'),
+    (N'孜然滑翔翼板牛（單點）', 115, N'健身舒肥水煮餐盒；550kcal'),
     (N'高空彈跳松阪豬（餐盒）', 145, N'健身舒肥水煮餐盒；含藜麥飯、六樣配菜、主餐、醬料五選一；522kcal'),
     (N'高空彈跳松阪豬（單點）', 85, N'健身舒肥水煮餐盒；522kcal'),
     (N'泰拳香茅松阪豬（餐盒）', 155, N'健身舒肥水煮餐盒；含藜麥飯、六樣配菜、主餐、醬料五選一；'),
@@ -517,8 +527,12 @@ SELECT @sid, v.Name, v.Price, v.Description, 1 FROM (VALUES
     (N'高麗菜', 25, N'加菜區'),
     (N'花椰菜', 25, N'加菜區'),
     (N'蔬食餐盒', 80, N'加菜區；319kcal'),
+    (N'蝶泳薄鹽烤鯖魚（挪威）', 170, N'中友店限定餐盒；605kcal'),
+    (N'臥推舒肥櫻桃鴨（宜蘭）', 180, N'中友店限定餐盒；605kcal'),
+    (N'深潛迷迭香鮭魚排', 190, N'中友店限定餐盒；670kcal'),
     (N'原味豆漿', 25, N'飲品'),
     (N'無糖豆漿', 25, N'飲品'),
+    (N'芭娜娜奶昔', 60, N'飲品'),
     (N'蘋果氣泡飲', 30, N'飲品')
 ) AS v(Name, Price, Description)
 WHERE NOT EXISTS (SELECT 1 FROM [Product] p WHERE p.StoreId = @sid AND p.Name = v.Name);
